@@ -1,0 +1,25 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>student information system</h1>
+    <script>
+        let name=prompt("enter name.");
+        let rno=prompt("enter roll no.");
+        let s=parseInt(prompt("no of subject"));
+        let total=0;
+        for (let i=1;i<=s;i++){
+            let marks=parseFloat(prompt("Enter marks for subject"+i+":"));
+            total+=marks;
+        }
+        let per=total/s;
+        document.write("name- " + name);
+        document.write(" rollno- " + rno);
+        document.write(" percentage- " + per);
+    </script>
+
+</body>
+</html>

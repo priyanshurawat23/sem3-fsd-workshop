@@ -1,0 +1,30 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #box{
+            height:300px;
+            width: 300px;
+            margin: 200px 0 0 100px;
+            border: 6px solid red ;
+            background-color: darkseagreen;
+        }
+        
+    </style>
+    <script>
+        function ecall(){
+            alert('this is a mouse event')
+        }
+        function ecall1(){
+            alert('this is a double-click mouse event')
+        }
+    </script>
+</head>
+<body>
+<!-- onmouseover="ecall()" onmouseout="ecall1()" onmousedown="ecall()" onmouseup="ecall1()" onmousemove="ecall()" oncontextmenu="ecall()" -->
+    <div id="box"  oncontextmenu="ecall()">this is section a.</div>
+    <p id="par" onmouseup="ecall()">this is a paragraph.</p>
+</body>
+</html>
