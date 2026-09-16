@@ -1,0 +1,16 @@
+#form{
+    width: 400px;
+    height: 400px;
+    background-color: #f2f2f2;
+    margin: 5px auto;
+    border: 5px solid #0f0e0e;   
+}
+#submit-btn{
+    width: 100px;
+    height: 30px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
