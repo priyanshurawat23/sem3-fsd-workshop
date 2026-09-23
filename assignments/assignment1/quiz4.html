@@ -1,0 +1,43 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    #q4{
+    width: 470px;
+    height: 200px;
+    background-color: #f2f2f2;
+    margin: 5px auto;
+    border: 5px solid #0f0e0e;  
+    }
+    #next{
+    width: 60px;
+    height: 30px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    }
+</style>
+<script>function openQuiz(event) {
+    window.location.href="final.html";
+}
+
+
+</script>
+</head>
+<body>
+    <div id="q4">
+        <p>4. Which tag is used for a paragraph?</p>
+    <input type="radio" name="q4"> &lt;p&gt;<br>
+    <input type="radio" name="q4"> &lt;h1&gt;<br>
+    <input type="radio" name="q4"> &lt;br&gt;<br>
+     
+  <button id="next" type="next" value="next" onclick="openQuiz(event)">next</button>
+    </div>
+
+    
+</body>
+</html>
