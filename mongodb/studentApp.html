@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records</title>
+<style>
+  :root {
+    --bg: #eef1f6;
+    --surface: #ffffff;
+    --ink: #17233b;
+    --muted: #5f6b82;
+    --line: #dbe1ec;
+    --accent: #2b59e0;
+    --accent-ink: #ffffff;
+    --danger: #c23a3a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+  .sub { margin: 4px 0 0; color: var(--muted); }
+
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(43, 89, 224, .35); outline-offset: 1px; }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .primary:hover { background: #1f47bd; }
+  .danger { color: var(--danger); }
+  .danger:hover { border-color: var(--danger); }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .toolbar input, .toolbar select { flex: 1 1 200px; }
+  input, select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 100%; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { padding: 12px 16px; text-align: left; }
+  th { font-size: .85rem; color: var(--muted); font-weight: 600; background: #f6f8fc; border-bottom: 1px solid var(--line); }
+  td { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8faff; }
+  td.num, th.num { width: 56px; color: var(--muted); }
+  td.actions { text-align: right; white-space: nowrap; }
+  td.actions button { padding: 5px 10px; font-size: .9rem; }
+
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+
+  .state { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .state strong { display: block; color: var(--ink); margin-bottom: 4px; }
+  .state code { background: #f1f4fa; padding: 1px 6px; border-radius: 4px; }
+
+  .count { margin: 12px 2px 0; color: var(--muted); font-size: .9rem; }
+
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(420px, 92vw); box-shadow: 0 20px 50px rgba(23, 35, 59, .25); color: var(--ink); }
+  dialog::backdrop { background: rgba(23, 35, 59, .45); }
+  dialog form { padding: 24px; display: grid; gap: 14px; }
+  dialog h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
+  .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 520px) { h1 { font-size: 1.6rem; } th, td { padding: 10px 12px; } }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Student Records</h1>
+      <p class="sub">Add, edit and remove students in studentDB.</p>
+    </div>
+    <button class="primary" id="addBtn">Add student</button>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search by name" aria-label="Search by name">
+    <select id="courseFilter" aria-label="Filter by course"><option value="">All courses</option></select>
+  </div>
+
+  <div class="panel">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">#</th><th>Name</th><th>Age</th><th>Course</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="state" class="state" hidden></div>
+  </div>
+  <p class="count" id="count"></p>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="dlgTitle">Add student</h2>
+    <label>Name <input name="name" required maxlength="80"></label>
+    <label>Age <input name="age" type="number" min="1" max="120" required></label>
+    <label>Course <input name="course" required maxlength="80" list="courses"></label>
+    <datalist id="courses"></datalist>
+    <div class="row">
+      <button type="button" id="cancelBtn">Cancel</button>
+      <button type="submit" class="primary">Save student</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const API = 'http://localhost:5000';
+
+  let students = [];
+  let editingId = null;
+
+  const $ = (id) => document.getElementById(id);
+  const rows = $('rows'), stateBox = $('state'), dlg = $('dlg'), form = $('form');
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function tagColors(course) {
+    let h = 0;
+    for (const ch of String(course)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `background:hsl(${h} 70% 92%);color:hsl(${h} 55% 28%)`;
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  async function api(path, options) {
+    const res = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  }
+
+  function showState(title, text) {
+    stateBox.innerHTML = `<strong>${title}</strong>${text}`;
+    stateBox.hidden = false;
+  }
+
+  async function load() {
+    try {
+      students = await api('/students');
+      render();
+    } catch (err) {
+      rows.innerHTML = '';
+      $('count').textContent = '';
+      showState(
+        'Could not reach the server',
+        `Make sure your API is running: <code>node studentApp.js</code> (port 5000).`
+      );
+    }
+  }
+
+  function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const course = $('courseFilter').value;
+
+    // keep course dropdown + suggestions in sync with data
+    const courses = [...new Set(students.map((s) => s.course).filter(Boolean))].sort();
+    $('courseFilter').innerHTML = '<option value="">All courses</option>' +
+      courses.map((c) => `<option ${c === course ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    $('courses').innerHTML = courses.map((c) => `<option value="${esc(c)}">`).join('');
+
+    const list = students.filter((s) =>
+      (!q || (s.name || '').toLowerCase().includes(q)) && (!course || s.course === course));
+
+    rows.innerHTML = list.map((s, i) => `
+      <tr>
+        <td class="num">${i + 1}</td>
+        <td>${esc(s.name)}</td>
+        <td>${esc(s.age)}</td>
+        <td><span class="tag" style="${tagColors(s.course)}">${esc(s.course)}</span></td>
+        <td class="actions">
+          <button data-edit="${s._id}">Edit</button>
+          <button class="danger" data-del="${s._id}">Delete</button>
+        </td>
+      </tr>`).join('');
+
+    if (list.length) stateBox.hidden = true;
+    else showState(students.length ? 'No matches' : 'No students yet', students.length ? 'Try a different name or course.' : 'Use “Add student” to create the first record.');
+
+    $('count').textContent = `Showing ${list.length} of ${students.length} students`;
+  }
+
+  function openForm(student) {
+    editingId = student ? student._id : null;
+    $('dlgTitle').textContent = student ? 'Edit student' : 'Add student';
+    form.name.value = student ? student.name : '';
+    form.age.value = student ? student.age : '';
+    form.course.value = student ? student.course : '';
+    dlg.showModal();
+    form.name.focus();
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = JSON.stringify({
+      name: form.name.value.trim(),
+      age: Number(form.age.value),
+      course: form.course.value.trim(),
+    });
+    try {
+      if (editingId) {
+        await api('/students/' + editingId, { method: 'PUT', body });
+        toast('Student updated');
+      } else {
+        await api('/students', { method: 'POST', body });
+        toast('Student added');
+      }
+      dlg.close();
+      load();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  rows.addEventListener('click', async (e) => {
+    const editId = e.target.dataset.edit;
+    const delId = e.target.dataset.del;
+    if (editId) openForm(students.find((s) => s._id === editId));
+    if (delId) {
+      const s = students.find((x) => x._id === delId);
+      if (!confirm(`Delete ${s.name}?`)) return;
+      try {
+        await api('/students/' + delId, { method: 'DELETE' });
+        toast('Student deleted');
+        load();
+      } catch (err) {
+        toast(err.message);
+      }
+    }
+  });
+
+  $('addBtn').addEventListener('click', () => openForm(null));
+  $('cancelBtn').addEventListener('click', () => dlg.close());
+  $('search').addEventListener('input', render);
+  $('courseFilter').addEventListener('change', render);
+
+  load();
+</script>
+</body>
+</html>

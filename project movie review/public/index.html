@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Review Collector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <div>
+          <h1>Movie Review Collector</h1>
+          <p class="subtitle">Personal cinema journal &bull; Critics vs. Public ratings</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="openProfileBtn" class="btn btn-secondary profile-pill-btn" type="button">
+          <span id="headerAvatar" class="avatar-dot">PR</span>
+          <span>My Profile</span>
+        </button>
+        <button id="openAddMovieBtn" class="btn btn-primary" type="button">+ Add Any Movie</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- My Profile Section (No global movie count) -->
+    <section class="profile-section" aria-label="My Profile">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <div id="profileAvatar" class="profile-avatar">PR</div>
+          <div>
+            <span class="eyebrow">My Profile</span>
+            <h2 id="profileName" class="profile-title">Priyanshu Rawat</h2>
+            <p id="profileBio" class="profile-bio"></p>
+          </div>
+        </div>
+        <div class="profile-header-actions">
+          <span id="profileTagline" class="profile-tag">CSE-DS &bull; Cinema Log</span>
+          <button id="editProfileInlineBtn" class="btn btn-secondary btn-sm" type="button">Edit Profile</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Movies Reviewed</span>
+          <strong id="profileReviewed" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Favorite Era</span>
+          <strong id="profileEra" class="stat-value">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Favorite Genre</span>
+          <strong id="profileGenre" class="stat-value">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Your Avg Rating</span>
+          <strong id="profileAvg" class="stat-value">0.0 ★</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section class="controls-bar" aria-label="Search and filter movies">
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Filter your movies by title or director..."
+          aria-label="Search movies"
+        />
+      </div>
+      <div class="select-wrap">
+        <select id="genreFilter" aria-label="Filter by genre">
+          <option value="all">All Genres</option>
+          <option value="Action">Action</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Animation">Animation</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Drama">Drama</option>
+          <option value="Horror">Horror</option>
+          <option value="Romance">Romance</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+          <option value="Thriller">Thriller</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort movies">
+          <option value="newest">Newest Releases</option>
+          <option value="rating_desc">Highest Rated</option>
+          <option value="rating_asc">Lowest Rated</option>
+          <option value="reviews_desc">Most Reviewed</option>
+          <option value="title_asc">Title (A–Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Global Catalog Results (auto-shown when searching any movie) -->
+    <section id="mainGlobalSection" class="global-inline-section hidden" aria-live="polite">
+      <div class="section-head">
+        <div>
+          <h2 class="imdb-heading"><span class="accent-bar"></span>From Global Movie Database <span class="chevron">&rsaquo;</span></h2>
+          <p class="section-sub">Found worldwide via IMDb &amp; iTunes — click Add to save &amp; review</p>
+        </div>
+      </div>
+      <div id="mainGlobalGrid" class="global-results"></div>
+    </section>
+
+    <!-- IMDb-Style Top Picks Poster Shelf -->
+    <section class="shelf-section" aria-label="Top picks">
+      <div class="section-head">
+        <div>
+          <h2 class="imdb-heading"><span class="accent-bar"></span>Top picks <span class="chevron">&rsaquo;</span></h2>
+          <p class="section-sub">Movies and ratings curated for you</p>
+        </div>
+        <div class="shelf-nav">
+          <button id="shelfPrevBtn" class="nav-circle" type="button" aria-label="Scroll left">&lsaquo;</button>
+          <button id="shelfNextBtn" class="nav-circle" type="button" aria-label="Scroll right">&rsaquo;</button>
+        </div>
+      </div>
+      <div id="topPicksRow" class="poster-shelf" aria-live="polite"></div>
+    </section>
+
+    <!-- Full Poster Grid -->
+    <section class="grid-section" aria-label="All movies">
+      <div class="section-head">
+        <div>
+          <h2 class="imdb-heading"><span class="accent-bar"></span>Explore Collection <span class="chevron">&rsaquo;</span></h2>
+          <p class="section-sub">Click any poster to read Critics vs. Public reviews or add your own</p>
+        </div>
+      </div>
+      <div id="moviesGrid" class="poster-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Movie Review Collector &bull; Matte Editorial Edition</span>
+      <span>Priyanshu Rawat &bull; ABES Engineering College</span>
+    </div>
+  </footer>
+
+  <!-- Add Any Movie Modal (Global Search + Manual Entry) -->
+  <div id="movieModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">
+    <div class="modal-backdrop" data-close="movieModal"></div>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="movieModalTitle">Add Any Movie Ever Made</h2>
+        <button class="icon-btn" type="button" data-close="movieModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="globalSearchSection" class="global-search-box">
+        <label class="global-search-label">
+          <span>Search Global Movie Catalog (IMDb &amp; iTunes)</span>
+          <div class="global-search-row">
+            <input id="globalSearchInput" type="search" placeholder="Search any movie ever made (e.g. Godfather, Sholay, Spirited Away)..." />
+            <button id="globalSearchBtn" class="btn btn-primary" type="button">Search</button>
+          </div>
+        </label>
+        <div id="globalSearchResults" class="global-results"></div>
+      </div>
+
+      <div class="divider-label"><span>or enter / edit details manually</span></div>
+
+      <form id="movieForm" class="form">
+        <input type="hidden" id="movieIdInput" />
+        <div class="form-row">
+          <label>
+            <span>Title *</span>
+            <input id="movieTitleInput" type="text" required placeholder="e.g. The Godfather" />
+          </label>
+          <label>
+            <span>Genre *</span>
+            <select id="movieGenreInput" required>
+              <option value="Action">Action</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Animation">Animation</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Crime">Crime</option>
+              <option value="Drama">Drama</option>
+              <option value="Horror">Horror</option>
+              <option value="Romance">Romance</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Thriller">Thriller</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Release Year</span>
+            <input id="movieYearInput" type="number" min="1888" max="2100" placeholder="e.g. 1972" />
+          </label>
+          <label>
+            <span>Director</span>
+            <input id="movieDirectorInput" type="text" placeholder="e.g. Francis Ford Coppola" />
+          </label>
+        </div>
+        <label>
+          <span>Poster Image URL (optional — auto-fetched if blank)</span>
+          <input id="moviePosterInput" type="url" placeholder="https://..." />
+        </label>
+        <label>
+          <span>Description</span>
+          <textarea id="movieDescInput" rows="2" placeholder="Brief synopsis..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button id="deleteFromEditBtn" type="button" class="btn btn-danger hidden">Delete Movie</button>
+          <button type="button" class="btn btn-secondary" data-close="movieModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Movie</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Movie Details & Reviews Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailTitle">Movie Title</h2>
+          <p id="detailMeta" class="detail-meta"></p>
+        </div>
+        <button class="icon-btn" type="button" data-close="detailModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="detail-hero">
+        <img id="detailPoster" class="detail-poster" src="" alt="" />
+        <div>
+          <p id="detailDesc" class="detail-desc"></p>
+          <div class="imdb-bar">
+            <button id="syncImdbBtn" class="btn btn-imdb btn-sm" type="button">Sync IMDb, RT, BookMyShow &amp; More</button>
+            <a id="imdbExternalLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">IMDb &nearr;</a>
+            <a id="rtExternalLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Rotten Tomatoes &nearr;</a>
+            <a id="bmsExternalLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">BookMyShow &nearr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-compare">
+        <div class="split-card split-critics">
+          <span class="split-label">Critics (RT Critics &amp; Metacritic)</span>
+          <strong id="criticsAvg" class="split-value">—</strong>
+          <span id="criticsCount" class="split-sub">0 reviews</span>
+        </div>
+        <div class="split-card split-public">
+          <span class="split-label">General Public (RT Audience, BMS, IMDb &amp; More)</span>
+          <strong id="publicAvg" class="split-value">—</strong>
+          <span id="publicCount" class="split-sub">0 reviews</span>
+        </div>
+      </div>
+
+      <div class="rating-summary-box">
+        <div class="rating-big">
+          <span id="detailAvg" class="rating-number">0.0</span>
+          <div id="detailStars" class="stars-display"></div>
+          <span id="detailCount" class="rating-count">0 reviews</span>
+        </div>
+        <div id="ratingBars" class="rating-bars"></div>
+      </div>
+
+      <form id="reviewForm" class="review-form">
+        <h3>Write a Review</h3>
+        <div class="form-row">
+          <label>
+            <span>Your Name *</span>
+            <input id="reviewerNameInput" type="text" required value="Priyanshu" placeholder="e.g. Priyanshu" />
+          </label>
+          <label>
+            <span>Source</span>
+            <select id="reviewSourceInput">
+              <option value="User">User</option>
+              <option value="IMDb">IMDb</option>
+              <option value="Rotten Tomatoes (Critics)">Rotten Tomatoes (Critics)</option>
+              <option value="Rotten Tomatoes (Audience)">Rotten Tomatoes (Audience)</option>
+              <option value="BookMyShow">BookMyShow</option>
+              <option value="Letterboxd">Letterboxd</option>
+              <option value="Google Reviews">Google Reviews</option>
+              <option value="Metacritic">Metacritic</option>
+            </select>
+          </label>
+        </div>
+        <div class="star-picker-wrap">
+          <span>Rating (1–5) *</span>
+          <div id="starPicker" class="star-picker" role="radiogroup" aria-label="Rating">
+            <button type="button" class="star-btn active" data-value="1">★</button>
+            <button type="button" class="star-btn active" data-value="2">★</button>
+            <button type="button" class="star-btn active" data-value="3">★</button>
+            <button type="button" class="star-btn active" data-value="4">★</button>
+            <button type="button" class="star-btn active" data-value="5">★</button>
+            <span id="starValueLabel" class="star-value-label">5 / 5</span>
+          </div>
+        </div>
+        <label>
+          <span>Comment *</span>
+          <textarea id="reviewCommentInput" rows="2" required placeholder="Share your thoughts on this movie..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+        </div>
+      </form>
+
+      <div class="reviews-section">
+        <div class="reviews-header-row">
+          <h3>Reviews by Source</h3>
+          <div id="sourceFilterChips" class="source-chips"></div>
+        </div>
+
+        <div class="review-group-box">
+          <div class="review-group-head">
+            <h4>Critics Reviews</h4>
+            <span id="criticsSectionBadge" class="group-count-pill">0</span>
+          </div>
+          <div id="criticsReviewsList" class="reviews-list"></div>
+        </div>
+
+        <div class="review-group-box">
+          <div class="review-group-head">
+            <h4>General Public Reviews</h4>
+            <span id="publicSectionBadge" class="group-count-pill">0</span>
+          </div>
+          <div id="publicReviewsList" class="reviews-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Profile Modal -->
+  <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-backdrop" data-close="profileModal"></div>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">My Cinema Profile</h2>
+        <button class="icon-btn" type="button" data-close="profileModal" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="profileForm" class="form">
+        <div class="form-row">
+          <label>
+            <span>Display Name *</span>
+            <input id="profileNameInput" type="text" required />
+          </label>
+          <label>
+            <span>Tagline</span>
+            <input id="profileTaglineInput" type="text" placeholder="e.g. CSE-DS • Cinema Log" />
+          </label>
+        </div>
+        <label>
+          <span>Bio</span>
+          <textarea id="profileBioInput" rows="2" placeholder="What kind of movies do you love?"></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Favorite Era (leave Auto to calculate from reviews)</span>
+            <select id="profileEraInput">
+              <option value="">Auto-calculate from my reviews</option>
+              <option value="1970s">1970s</option>
+              <option value="1980s">1980s</option>
+              <option value="1990s">1990s</option>
+              <option value="2000s">2000s</option>
+              <option value="2010s">2010s</option>
+              <option value="2020s">2020s</option>
+            </select>
+          </label>
+          <label>
+            <span>Favorite Genre (leave Auto to calculate from reviews)</span>
+            <select id="profileGenreInput">
+              <option value="">Auto-calculate from my reviews</option>
+              <option value="Action">Action</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Animation">Animation</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Crime">Crime</option>
+              <option value="Drama">Drama</option>
+              <option value="Horror">Horror</option>
+              <option value="Romance">Romance</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Thriller">Thriller</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="profileModal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+
+      <div class="reviews-section" style="margin-top: 20px;">
+        <h3>My Recent Reviews</h3>
+        <div id="profileRecentReviews" class="reviews-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
